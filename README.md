@@ -13,8 +13,6 @@
 
 MensiNet is a systems-oriented software engineering project that starts with a custom TCP protocol and evolves it into a small full-stack platform. The core service is written in C++17 on Linux; a separate Node.js web layer exposes browser chat, streaming file uploads and operations APIs while translating those actions into the custom TCP protocol; a browser dashboard visualizes health and runtime metrics; Docker Compose and AWS deployment templates provide reproducible deployment paths.
 
-> Independent educational/portfolio project. It is not affiliated with Qualcomm or any other employer.
-
 ### Brand identity
 
 The operations dashboard includes a custom **MensiNet** mark: a network hexagon around the letter **M**, representing connected TCP endpoints, Linux systems networking, and the project name. The vector assets live in `frontend/public/logo.svg` and `frontend/public/favicon.svg`, so they remain crisp at any screen size.
