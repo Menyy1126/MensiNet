@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07101d">
+  <title>MensiNet — Real-Time Chat & File Sharing</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="app-loading client-pro-page">
+  <div id="mnLaunchLoader" class="mn-launch-loader" role="status" aria-live="polite" aria-label="MensiNet is loading">
+    <div class="mn-loader-glow" aria-hidden="true"></div>
+    <div class="mn-loader-card">
+      <div class="mn-loader-logo-wrap">
+        <span class="mn-loader-orbit mn-loader-orbit-one" aria-hidden="true"></span>
+        <span class="mn-loader-orbit mn-loader-orbit-two" aria-hidden="true"></span>
+        <img src="/logo.svg" alt="" class="mn-loader-logo">
+      </div>
+      <div class="mn-loader-brand">Mensi<span>Net</span></div>
+      <div class="mn-loader-copy">Starting real-time communication</div>
+      <div class="mn-loader-track" aria-hidden="true"><span></span></div>
+      <div class="mn-loader-status"><i></i><span>Initializing secure session…</span></div>
+    </div>
+  </div>
+
+  <div class="mn-client-app">
+    <header class="mn-client-topbar">
+      <a class="mn-client-brand" href="#" aria-label="MensiNet home">
+        <img src="/logo.svg" alt="MensiNet logo">
+        <div>
+          <strong>Mensi<span>Net</span></strong>
+          <small>Real-Time Communication</small>
+        </div>
+      </a>
+      <div class="mn-topbar-actions">
+        <span id="webClientBadge" class="web-client-badge offline"><i></i><span>Disconnected</span></span>
+        <a class="mn-owner-link" href="/admin.html">Owner Console</a>
+      </div>
+    </header>
+
+    <main class="mn-client-layout">
+      <aside class="mn-client-sidebar">
+        <section class="mn-sidebar-card mn-session-card" id="connect">
+          <div class="mn-card-title-row">
+            <div>
+              <span class="mn-eyebrow">YOUR SESSION</span>
+              <h2>Your profile</h2>
+            </div>
+            <span class="mn-session-dot" aria-hidden="true"></span>
+          </div>
+          <p id="webSessionInfo" class="mn-session-info">No active session</p>
+
+          <label class="mn-field-label" for="webName">Display name</label>
+          <input id="webName" class="web-input mn-name-input" maxlength="24" placeholder="Enter your name" autocomplete="name" required>
+
+          <p class="privacy-note mn-privacy-note">By connecting, you understand this demo may store your display name, IP address, messages, uploaded files, and moderation reports for owner review.</p>
+
+          <div id="clientNotice" class="mn-client-notice hidden" role="status" aria-live="polite"></div>
+
+          <div class="mn-session-actions">
+            <button id="webConnect" class="primary-action mn-connect-button" type="button">Connect</button>
+            <button id="webDisconnect" class="secondary-action" type="button" disabled>Disconnect</button>
+          </div>
+          <p class="privacy-note mn-privacy-note">Do not upload confidential or sensitive documents.</p>
+        </section>
+
+        <section class="mn-sidebar-card mn-presence-card" id="online">
+          <div class="online-users-head mn-online-head">
+            <div>
+              <span class="online-users-kicker">MESSAGES</span>
+              <strong>Chats</strong>
+            </div>
+            <span id="onlineUsersCount" class="online-count-badge">0 online</span>
+          </div>
+          <label class="mn-chat-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="conversationSearch" type="search" placeholder="Search online people" aria-label="Search online people">
+          </label>
+          <p class="online-users-help">Choose a chat or start a private conversation.</p>
+
+          <div class="mn-quick-targets" aria-label="Conversation shortcuts">
+            <button id="everyoneShortcut" class="mn-target-shortcut active" type="button" disabled>
+              <span class="mn-target-icon">#</span><span><strong>Everyone</strong><small>Group chat</small></span>
+            </button>
+            <button id="adminShortcut" class="mn-target-shortcut" type="button" disabled>
+              <span class="mn-target-icon">A</span><span><strong>Admin</strong><small>Private</small></span>
+            </button>
+          </div>
+
+          <div id="onlineUsersList" class="online-users-list mn-online-list">
+            <div class="online-users-empty">Connect to see who is online.</div>
+          </div>
+
+          <div id="selectedPeerBanner" class="selected-peer-banner hidden">
+            <span>Private recipient</span>
+            <strong id="selectedPeerName">—</strong>
+            <button id="clearPeerSelection" type="button">Use Everyone</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="mn-chat-panel" id="chat">
+        <div class="mn-chat-header">
+          <div class="mn-chat-title-wrap">
+            <button id="mobileChatBack" class="mn-mobile-back" type="button" aria-label="Back to chats">‹</button>
+            <span id="conversationAvatar" class="mn-conversation-avatar">#</span>
+            <div>
+              <span class="mn-eyebrow">MESSAGES</span>
+              <h1 id="conversationTitle">Everyone</h1>
+              <small id="conversationSubtitle">Messages are visible to connected MensiNet users.</small>
+            </div>
+          </div>
+          <div class="mn-chat-header-meta">
+            <span id="peerStatus" class="peer-status">0 peers online</span>
+            <label class="mn-recipient-control mn-visually-hidden" for="messageTarget">
+              <span>Chat with</span>
+              <select id="messageTarget" class="web-select" disabled>
+                <option value="all">Everyone</option>
+                <option value="admin">Admin</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="webMessages" class="chat-feed mn-chat-feed" aria-live="polite">
+          <div class="chat-empty mn-chat-empty">
+            <div class="mn-empty-icon">✦</div>
+            <strong>Connect to start chatting</strong>
+            <span>Choose Everyone, Admin, or an online user.</span>
+          </div>
+        </div>
+
+        <form id="messageForm" class="message-composer mn-message-composer">
+          <div id="emojiPicker" class="mn-emoji-picker" role="group" aria-label="Choose an emoji" hidden>
+            <button type="button" aria-label="Smiling face">😀</button>
+            <button type="button" aria-label="Laughing face">😂</button>
+            <button type="button" aria-label="Heart">❤️</button>
+            <button type="button" aria-label="Thumbs up">👍</button>
+            <button type="button" aria-label="Party popper">🎉</button>
+            <button type="button" aria-label="Folded hands">🙏</button>
+            <button type="button" aria-label="Fire">🔥</button>
+            <button type="button" aria-label="Smiling face with sunglasses">😎</button>
+          </div>
+          <button id="fileShareToggle" class="mn-composer-icon" type="button" aria-label="Attach a file" title="Attach a file" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 6.5 7 12a4 4 0 0 0 5.7 5.6l6-6a5.5 5.5 0 0 0-7.8-7.8l-6.1 6.1a7 7 0 0 0 9.9 9.9l4.8-4.8"/></svg>
+          </button>
+          <button id="emojiToggle" class="mn-composer-icon" type="button" aria-label="Open emoji picker" aria-expanded="false" title="Add emoji" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.3 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+          </button>
+          <input id="messageInput" class="web-input" maxlength="4096" placeholder="Type a message" disabled autocomplete="off">
+          <div class="mn-composer-end">
+            <button id="voiceInput" class="mn-composer-icon" type="button" aria-label="Record voice message" title="Record a voice message" aria-pressed="false" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>
+            </button>
+            <button id="sendMessage" class="primary-action mn-send-button" type="submit" aria-label="Send message" title="Send message" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-5.5 16-3.2-6.3L4 12Z"/><path d="M11.3 13.7 20 4"/></svg>
+            </button>
+          </div>
+        </form>
+      </section>
+
+    </main>
+
+    <dialog id="fileShareDialog" class="mn-file-dialog" aria-labelledby="fileShareTitle">
+      <aside class="mn-share-panel" id="files">
+        <section class="mn-sidebar-card mn-file-card">
+          <div class="mn-card-title-row">
+            <div>
+              <span class="mn-eyebrow">FILE SHARING</span>
+              <h2 id="fileShareTitle">Send a document</h2>
+            </div>
+            <button id="fileShareClose" class="mn-dialog-close" type="button" aria-label="Close file sharing">×</button>
+          </div>
+          <p class="mn-muted-copy">Share a file with Everyone, Admin, or one selected online user.</p>
+
+          <label class="mn-field-label" for="fileTarget">Send file to</label>
+          <select id="fileTarget" class="web-select full-width" disabled>
+            <option value="admin">Admin</option>
+            <option value="all">Everyone</option>
+          </select>
+
+          <label class="file-picker mn-file-picker" for="fileInput">
+            <input id="fileInput" type="file" disabled>
+            <span class="mn-file-picker-icon">＋</span>
+            <span id="filePickerText">Choose a file</span>
+            <small>Up to 64 MiB</small>
+          </label>
+
+          <button id="uploadFile" class="primary-action full-width mn-upload-button" type="button" disabled>Send file</button>
+          <div class="upload-progress" aria-label="Upload progress"><div id="uploadProgressBar"></div></div>
+          <div class="upload-meta"><span id="uploadProgressText">0%</span><span id="uploadStatus">Waiting for a connection</span></div>
+
+          <div class="mn-share-tip">
+            <strong>Private delivery</strong>
+            <span>Select a user from Online Users and both chat and file sharing will target that person.</span>
+          </div>
+        </section>
+
+        <section class="mn-sidebar-card mn-help-card">
+          <span class="mn-eyebrow">QUICK GUIDE</span>
+          <ol>
+            <li>Enter your name and accept the notice.</li>
+            <li>Connect and choose an online user.</li>
+            <li>Chat privately or send a file.</li>
+          </ol>
+        </section>
+      </aside>
+    </dialog>
+
+    <footer class="mn-client-footer">
+      <span><strong>MensiNet</strong> · real-time chat and private file sharing</span>
+      <span>© <span id="year"></span> MensiNet</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const startedAt = performance.now();
+      const firstVisitKey = 'mensinet_first_launch_seen_v1';
+      let isFirstVisit = true;
+      try { isFirstVisit = localStorage.getItem(firstVisitKey) !== '1'; } catch (_) {}
+      const minimumLoaderMs = isFirstVisit ? 2800 : 700;
+      let revealed = false;
+      const revealApp = () => {
+        if (revealed) return;
+        revealed = true;
+        const wait = Math.max(0, minimumLoaderMs - (performance.now() - startedAt));
+        window.setTimeout(() => {
+          const loader = document.getElementById('mnLaunchLoader');
+          document.body.classList.remove('app-loading');
+          if (isFirstVisit) { try { localStorage.setItem(firstVisitKey, '1'); } catch (_) {} }
+          if (!loader) return;
+          loader.classList.add('is-done');
+          window.setTimeout(() => loader.remove(), 460);
+        }, wait);
+      };
+      window.addEventListener('load', revealApp, { once: true });
+      window.setTimeout(revealApp, isFirstVisit ? 3600 : 1800);
+    })();
+  </script>
+  <script src="/app.js"></script>
+</body>
+</html>

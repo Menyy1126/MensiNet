@@ -1,0 +1,16 @@
+[Unit]
+Description=MensiNet C++17 epoll TCP Core
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/mensinet
+ExecStart=/home/ubuntu/mensinet/build/tcp_server_epoll 9000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

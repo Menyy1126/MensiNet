@@ -1,0 +1,20 @@
+[Unit]
+Description=MensiNet Node.js Web Client and Operations Dashboard
+After=network-online.target mensinet-core.service
+Wants=network-online.target
+Requires=mensinet-core.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/mensinet
+Environment=MENSINET_HOST=127.0.0.1
+Environment=MENSINET_PORT=9000
+Environment=PORT=8080
+ExecStart=/usr/bin/node /home/ubuntu/mensinet/frontend/server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

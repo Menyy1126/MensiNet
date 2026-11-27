@@ -1,0 +1,34 @@
+name: C++ CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Configure
+        run: cmake -S backend -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel 2
+
+      - name: Test C++
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Install web dependencies
+        run: npm ci --prefix frontend
+
+      - name: Test Node.js
+        run: npm --prefix frontend test

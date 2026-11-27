@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07101d">
+  <title>MensiNet Owner Console</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin-body">
+  <div class="admin-app">
+    <aside class="admin-sidebar" aria-label="Owner navigation">
+      <a class="admin-brand-block" href="/admin.html" aria-label="MensiNet Owner Console">
+        <img src="/logo.svg" alt="" class="admin-brand-logo">
+        <div>
+          <strong>MensiNet</strong>
+          <span>Owner Console</span>
+        </div>
+      </a>
+
+      <nav class="admin-nav">
+        <p class="nav-label">MONITOR</p>
+        <a href="#overview" class="admin-nav-item active"><span class="nav-glyph">⌂</span> Overview</a>
+        <a href="#users" class="admin-nav-item"><span class="nav-glyph">◎</span> Connected Users</a>
+        <a href="#bans" class="admin-nav-item"><span class="nav-glyph">⊘</span> IP Bans</a>
+        <a href="#audio-reports" class="admin-nav-item"><span class="nav-glyph">⚑</span> Audio Reports</a>
+        <a href="#conversations" class="admin-nav-item"><span class="nav-glyph">✦</span> Conversations</a>
+        <a href="#audit" class="admin-nav-item"><span class="nav-glyph">≡</span> Audit Log</a>
+        <a href="#files" class="admin-nav-item"><span class="nav-glyph">▱</span> Uploaded Files</a>
+        <p class="nav-label">SYSTEM</p>
+        <a href="#system-ops" class="admin-nav-item"><span class="nav-glyph">↗</span> System Operations</a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="security-card">
+        <div class="security-row"><span class="security-dot"></span><strong>Protected console</strong></div>
+        <p>Owner-only access using an HttpOnly admin session.</p>
+      </div>
+
+      <div class="sidebar-foot">
+        <span>MensiNet Control Plane</span>
+        <small>C++17 · Linux · AWS</small>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <div class="eyebrow"><span class="live-dot"></span> OWNER CONTROL CENTER</div>
+          <h1>Audit & Access Dashboard</h1>
+          <p>Review connected users, messages, uploads, and session activity from one protected workspace.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="sync-status" id="syncStatus">
+            <span>Last sync</span>
+            <strong id="lastSync">Not synced</strong>
+          </div>
+          <button id="refresh" class="admin-button secondary" type="button" hidden>↻ Refresh</button>
+          <button id="logout" class="admin-button danger-ghost" type="button" hidden>Logout</button>
+        </div>
+      </header>
+
+      <section id="loginPanel" class="login-stage" aria-labelledby="loginTitle">
+        <div class="login-glow"></div>
+        <article class="login-card">
+          <div class="login-icon">MN</div>
+          <div class="login-copy">
+            <p class="mini-label">OWNER AUTHENTICATION</p>
+            <h2 id="loginTitle">Sign in to MensiNet Admin</h2>
+            <p>Use the password configured on the server as <code>MENSINET_ADMIN_PASSWORD</code>.</p>
+          </div>
+          <form id="loginForm" class="login-form">
+            <label for="password">Admin password</label>
+            <div class="password-wrap">
+              <input id="password" type="password" autocomplete="current-password" placeholder="Enter admin password" required>
+              <button id="togglePassword" type="button" class="password-toggle" aria-label="Show password">Show</button>
+            </div>
+            <button class="admin-button primary wide" type="submit">Open owner console</button>
+          </form>
+          <p id="loginMessage" class="login-message" role="status"></p>
+          <div class="login-security">
+            <span>● Admin session</span>
+            <span>● Audit-protected APIs</span>
+            <span>● Owner file access</span>
+          </div>
+        </article>
+      </section>
+
+      <section id="adminPanel" class="admin-content" hidden>
+        <section id="overview" class="section-anchor">
+          <div class="section-title-row">
+            <div>
+              <p class="mini-label">LIVE OVERVIEW</p>
+              <h2>System activity at a glance</h2>
+            </div>
+            <label class="auto-refresh-control" title="Refresh audit data every 15 seconds">
+              <input id="autoRefresh" type="checkbox" checked>
+              <span class="toggle-track"><span></span></span>
+              Auto refresh
+            </label>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card accent-green">
+              <div class="kpi-top"><span class="kpi-icon">◎</span><span class="kpi-badge live">LIVE</span></div>
+              <strong id="activeCount">0</strong>
+              <span>Active Web Users</span>
+              <small>Browser sessions connected now</small>
+            </article>
+            <article class="kpi-card accent-blue">
+              <div class="kpi-top"><span class="kpi-icon">✦</span><span class="kpi-badge">AUDIT</span></div>
+              <strong id="messageCount">0</strong>
+              <span>Messages</span>
+              <small>Captured in loaded audit window</small>
+            </article>
+            <article class="kpi-card accent-purple">
+              <div class="kpi-top"><span class="kpi-icon">▱</span><span class="kpi-badge">FILES</span></div>
+              <strong id="fileCount">0</strong>
+              <span>Uploaded Files</span>
+              <small id="uploadBytes">0 B stored in this view</small>
+            </article>
+            <article class="kpi-card accent-amber">
+              <div class="kpi-top"><span class="kpi-icon">≡</span><span class="kpi-badge">LOG</span></div>
+              <strong id="eventCount">0</strong>
+              <span>Audit Events</span>
+              <small>Newest events loaded first</small>
+            </article>
+            <article class="kpi-card accent-cyan">
+              <div class="kpi-top"><span class="kpi-icon">◉</span><span class="kpi-badge">USERS</span></div>
+              <strong id="uniqueCount">0</strong>
+              <span>Unique Users</span>
+              <small>Distinct display names observed</small>
+            </article>
+            <article class="kpi-card accent-rose">
+              <div class="kpi-top"><span class="kpi-icon">↯</span><span class="kpi-badge">LATEST</span></div>
+              <strong id="latestEvent">—</strong>
+              <span>Last Activity</span>
+              <small id="latestEventType">Waiting for audit data</small>
+            </article>
+          </div>
+        </section>
+
+
+        <section id="system-ops" class="section-anchor">
+          <div class="section-title-row">
+            <div>
+              <p class="mini-label">OWNER-ONLY OBSERVABILITY</p>
+              <h2>System Operations</h2>
+              <p class="admin-section-copy">Internal runtime metrics, protection controls, and architecture are visible only after owner authentication.</p>
+            </div>
+            <span id="opsUpdated" class="panel-meta">Waiting for core snapshot</span>
+          </div>
+
+          <div class="status-grid admin-ops-status">
+            <article class="status-card accent-green"><div class="status-card-icon">▤</div><div><span>Core Status</span><strong id="opsCoreStatus">—</strong><small>C++ networking core</small></div></article>
+            <article class="status-card accent-purple"><div class="status-card-icon">⚙</div><div><span>I/O Model</span><strong id="opsIoModel">—</strong><small>Linux event loop</small></div></article>
+            <article class="status-card accent-blue"><div class="status-card-icon">◉</div><div><span>Active User Clients</span><strong><span id="opsActiveClients">0</span> / <span id="opsMaxClients">0</span></strong><small>Monitoring excluded</small></div></article>
+            <article class="status-card accent-amber"><div class="status-card-icon">◷</div><div><span>Uptime</span><strong id="opsUptime">—</strong><small>Core runtime</small></div></article>
+          </div>
+
+          <div class="primary-grid admin-ops-grid">
+            <section class="panel">
+              <div class="panel-heading"><div><h2>Traffic & Performance</h2><p>Owner-only view of live data-plane traffic.</p></div></div>
+              <div class="metric-grid metric-grid-3 compact-metrics">
+                <article class="metric-card"><span>Total Connections</span><strong id="opsConnections">0</strong><small>Since core start</small></article>
+                <article class="metric-card"><span>User Messages</span><strong id="opsMessages">0</strong><small>Processed</small></article>
+                <article class="metric-card"><span>Files Received</span><strong id="opsFiles">0</strong><small>Successful uploads</small></article>
+                <article class="metric-card"><span>File Bytes</span><strong id="opsFileBytes">0 B</strong><small>Total received</small></article>
+                <article class="metric-card"><span>Requests / sec</span><strong id="opsRequestRate">0.00</strong><small>Rolling rate</small></article>
+                <article class="metric-card"><span>Core RTT</span><strong id="opsRtt">0 ms</strong><small>Latest bridge round-trip</small></article>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading"><div><h2>Protection & Data Plane</h2><p>Reliability controls and traffic safeguards.</p></div><span class="live-badge"><i></i>Owner</span></div>
+              <div class="protection-grid">
+                <article><span>Rate Limited</span><strong id="opsRateLimited">0</strong></article>
+                <article><span>Rejected Connections</span><strong id="opsRejectedConnections">0</strong></article>
+                <article><span>Rejected Uploads</span><strong id="opsRejectedUploads">0</strong></article>
+                <article><span>Slow-client Disconnects</span><strong id="opsSlowDisconnects">0</strong></article>
+              </div>
+              <div class="monitor-strip ops-monitor-strip">
+                <div><span>Monitor Clients</span><strong id="opsMonitorClients">0</strong></div>
+                <div><span>Bridge Reconnects</span><strong id="opsReconnects">0</strong></div>
+                <div><span>Raw TCP Sessions</span><strong id="opsRawTcp">0</strong></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel architecture-panel admin-architecture">
+            <div class="panel-heading"><div><h2>Architecture</h2><p>Internal implementation view for the owner and technical demos.</p></div></div>
+            <div class="architecture-flow">
+              <div class="architecture-node node-purple"><span>▣</span><strong>Browser</strong><small>HTML / JS / CSS</small></div>
+              <div class="arrow"><small>HTTP<br>JSON</small>→</div>
+              <div class="architecture-node node-blue"><span>▤</span><strong>Node.js</strong><small>REST / SSE Bridge</small></div>
+              <div class="arrow"><small>TCP<br>Binary</small>→</div>
+              <div class="architecture-node node-green"><span>&lt;/&gt;</span><strong>C++17</strong><small>Custom Frames</small></div>
+              <div class="arrow green-arrow"><small>epoll</small>→</div>
+              <div class="architecture-node node-amber"><span>🐧</span><strong>Linux</strong><small>Event Loop</small></div>
+            </div>
+            <div class="capability-row"><span>● Non-blocking I/O</span><span>● Backpressure</span><span>● Rate Limiting</span><span>● File Streaming</span><span>● Observability</span></div>
+          </section>
+        </section>
+
+        <section id="users" class="panel section-anchor">
+          <div class="panel-heading">
+            <div>
+              <div class="title-with-status"><h2>Connected Users</h2><span class="panel-live"><i></i> Live</span></div>
+              <p>Current browser sessions connected to the MensiNet data plane.</p>
+            </div>
+            <span class="panel-meta" id="activeMeta">0 online</span>
+          </div>
+          <div id="activeUsers" class="user-grid"><div class="empty-state compact"><span>◎</span><strong>No active users</strong><p>Connected browser sessions will appear here.</p></div></div>
+        </section>
+
+        <section id="bans" class="panel section-anchor">
+          <div class="panel-heading">
+            <div><h2>IP Access Bans</h2><p>Permanent and temporary bans are enforced by the web gateway and TCP core. Shared networks may affect multiple people; a different IP can bypass a ban.</p></div>
+            <span class="panel-meta" id="banMeta">0 active bans</span>
+          </div>
+          <form id="banForm" class="moderation-form">
+            <label>IP address<input id="banIp" required autocomplete="off" placeholder="IPv4 or IPv6"></label>
+            <label>Reason<input id="banReason" required maxlength="500" placeholder="Why is this client blocked?"></label>
+            <label>Ban type<select id="banType"><option value="permanent">Permanent</option><option value="temporary">Temporary</option></select></label>
+            <label id="banDurationWrap" hidden>Duration (minutes)<input id="banDuration" type="number" min="1" max="525600" value="15"></label>
+            <button class="admin-button danger-ghost" type="submit">Ban IP</button>
+          </form>
+          <div class="ban-check-form">
+            <label for="banCheckIp">Check an IP</label>
+            <input id="banCheckIp" autocomplete="off" placeholder="IPv4 or IPv6">
+            <button id="banCheck" class="admin-button secondary small" type="button">Check ban</button>
+            <span id="banCheckStatus" role="status"></span>
+          </div>
+          <div id="banList" class="moderation-list"><div class="empty-state compact"><strong>No active bans</strong></div></div>
+        </section>
+
+        <section id="audio-reports" class="panel section-anchor">
+          <div class="panel-heading">
+            <div><h2>Reported Audio</h2><p>Audio and images are not automatically classified. Review audio reports manually; image uploads remain unscanned.</p></div>
+            <span class="panel-meta" id="audioReportMeta">0 open reports</span>
+          </div>
+          <div id="audioReportList" class="moderation-list"><div class="empty-state compact"><strong>No audio reports</strong></div></div>
+        </section>
+
+        <section id="conversations" class="panel section-anchor admin-chat-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>User Conversations</h2>
+              <p>Chat privately with any connected user and exchange files from the protected owner console.</p>
+            </div>
+            <span class="panel-meta" id="chatTargetMeta">Select a user</span>
+          </div>
+          <div class="admin-chat-layout">
+            <div class="admin-chat-controls">
+              <label for="adminChatTarget">Connected user</label>
+              <select id="adminChatTarget">
+                <option value="">Select an online user</option>
+              </select>
+              <div id="adminConversation" class="admin-conversation">
+                <div class="empty-state compact"><span>✦</span><strong>No conversation selected</strong><p>Select an online user to review direct messages and files.</p></div>
+              </div>
+              <form id="adminMessageForm" class="admin-message-form">
+                <input id="adminMessageInput" maxlength="4096" placeholder="Reply to selected user…" disabled>
+                <button class="admin-button primary" type="submit" disabled id="adminMessageSend">Send</button>
+              </form>
+            </div>
+            <div class="admin-send-file">
+              <div class="send-file-icon">⇧</div>
+              <h3>Send a file</h3>
+              <p>The selected user receives a private download card in their live chat.</p>
+              <input id="adminFileInput" type="file" disabled>
+              <button id="adminFileSend" class="admin-button secondary wide" type="button" disabled>Send file to user</button>
+              <p id="adminFileStatus" class="admin-file-status">Select an online user first.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="audit" class="panel section-anchor">
+          <div class="panel-heading audit-heading">
+            <div>
+              <h2>Activity Audit</h2>
+              <p>Search and filter session events, user messages, commands, and uploads.</p>
+            </div>
+            <div class="heading-actions">
+              <button id="exportCsv" class="admin-button secondary small" type="button">↓ Export CSV</button>
+            </div>
+          </div>
+
+          <div class="audit-toolbar">
+            <label class="search-field">
+              <span>⌕</span>
+              <input id="search" type="search" placeholder="Search user, message, filename…" autocomplete="off">
+            </label>
+            <select id="filter" aria-label="Filter event type">
+              <option value="all">All event types</option>
+              <option value="message">Broadcast Messages</option>
+              <option value="direct_message">User → User/Admin</option>
+              <option value="admin_message">Admin → User</option>
+              <option value="file_uploaded">File uploads</option>
+              <option value="file_shared">File shares</option>
+              <option value="admin_file_sent">Admin file sends</option>
+              <option value="session_connected">Connections</option>
+              <option value="session_disconnected">Disconnections</option>
+              <option value="command">Commands</option>
+              <option value="moderation_block">Blocked messages</option>
+              <option value="ip_banned">IP bans</option>
+              <option value="ip_unbanned">IP unbans</option>
+              <option value="ip_ban_rejected_connection">Blocked connections</option>
+              <option value="audio_reported">Audio reports</option>
+              <option value="admin_login_success">Admin logins</option>
+              <option value="admin_login_failed">Failed admin logins</option>
+            </select>
+            <select id="userFilter" aria-label="Filter user">
+              <option value="all">All users</option>
+            </select>
+            <div class="result-count"><strong id="visibleCount">0</strong><span>results</span></div>
+          </div>
+
+          <div id="auditTableWrap" class="audit-table-wrap">
+            <table class="audit-table">
+              <thead><tr><th>Timestamp</th><th>User</th><th>Event</th><th>Details</th><th>Action</th></tr></thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+          <div id="auditEmpty" class="empty-state" hidden><span>⌕</span><strong>No matching activity</strong><p>Try changing the search text or event filters.</p></div>
+        </section>
+
+        <section id="files" class="panel section-anchor">
+          <div class="panel-heading">
+            <div>
+              <h2>Uploaded Files</h2>
+              <p>Owner-accessible files received through browser upload sessions.</p>
+            </div>
+            <span class="panel-meta" id="fileMeta">0 files</span>
+          </div>
+          <div id="fileGrid" class="file-grid"><div class="empty-state compact"><span>▱</span><strong>No uploaded files</strong><p>New uploads will appear here with owner download access.</p></div></div>
+        </section>
+
+        <section id="privacy" class="privacy-panel section-anchor">
+          <div class="privacy-icon">i</div>
+          <div>
+            <strong>Transparent audit design</strong>
+            <p>Public users are shown a notice before connecting that their display name, messages, and uploaded files can be logged for the site owner. Avoid collecting unnecessary sensitive data, and use HTTPS before relying on this console over public networks.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+
+  <div id="filePreviewModal" class="preview-modal" hidden aria-hidden="true">
+    <div class="preview-backdrop" data-preview-close></div>
+    <section class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <header class="preview-header">
+        <div>
+          <p class="mini-label">OWNER FILE PREVIEW</p>
+          <h2 id="previewTitle">File preview</h2>
+          <p id="previewMeta">Secure owner-only preview</p>
+        </div>
+        <div class="preview-actions">
+          <a id="previewDownload" class="admin-button secondary" href="#">Download</a>
+          <button id="previewClose" class="admin-button danger-ghost" type="button">Close</button>
+        </div>
+      </header>
+      <div id="previewBody" class="preview-body">
+        <div class="preview-loading">Loading preview…</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

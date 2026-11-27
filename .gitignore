@@ -1,0 +1,12 @@
+build/
+received_files/
+*.log
+.vscode/
+.idea/
+Testing/
+build-sanitized/
+node_modules/
+.DS_Store
+
+.env
+admin_data/

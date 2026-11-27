@@ -1,0 +1,41 @@
+<svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">MensiNet logo</title>
+  <desc id="desc">A network hexagon surrounding the letter M, representing Linux networking, connectivity and systems engineering.</desc>
+  <defs>
+    <linearGradient id="edge" x1="24" y1="20" x2="136" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67E8F9"/>
+      <stop offset="0.48" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="mfill" x1="45" y1="50" x2="117" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C7D2FE"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <circle cx="80" cy="80" r="68" fill="#0B1224" stroke="#1E2C4A" stroke-width="2"/>
+  <path d="M80 17L129 45V105L80 143L31 105V45L80 17Z" stroke="url(#edge)" stroke-width="5" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M31 58H19M31 82H17M31 105H21M129 58H141M129 82H143M129 105H139" stroke="url(#edge)" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+
+  <g fill="url(#edge)" filter="url(#glow)">
+    <circle cx="80" cy="17" r="6"/>
+    <circle cx="129" cy="45" r="6"/>
+    <circle cx="129" cy="105" r="6"/>
+    <circle cx="80" cy="143" r="6"/>
+    <circle cx="31" cy="105" r="6"/>
+    <circle cx="31" cy="45" r="6"/>
+    <circle cx="19" cy="58" r="4"/>
+    <circle cx="17" cy="82" r="4"/>
+    <circle cx="21" cy="105" r="4"/>
+    <circle cx="141" cy="58" r="4"/>
+    <circle cx="143" cy="82" r="4"/>
+    <circle cx="139" cy="105" r="4"/>
+  </g>
+
+  <path d="M45 111V52H58L80 84L102 52H115V111H99V78L82 102H77L61 78V111H45Z" fill="url(#mfill)"/>
+  <circle cx="80" cy="80" r="4" fill="#67E8F9" opacity="0.9"/>
+</svg>

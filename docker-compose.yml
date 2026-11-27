@@ -1,0 +1,87 @@
+services:
+  mensinet-storage-init:
+    image: debian:bookworm-slim
+    user: "0:0"
+    network_mode: none
+    command:
+      - sh
+      - -c
+      - chown 10001:10001 /data/received_files && chmod 2770 /data/received_files && chown 10001:1000 /data/moderation && chmod 2770 /data/moderation
+    volumes:
+      - mensinet_files:/data/received_files
+      - mensinet_moderation:/data/moderation
+    restart: "no"
+
+  mensinet-core:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mensinet-core
+    environment:
+      MENSINET_BLOCKED_TERMS: ${MENSINET_BLOCKED_TERMS:-}
+    volumes:
+      - type: volume
+        source: mensinet_files
+        target: /app/received_files
+        volume:
+          nocopy: true
+      - type: volume
+        source: mensinet_moderation
+        target: /data/moderation
+        volume:
+          nocopy: true
+    depends_on:
+      mensinet-storage-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  mensinet-dashboard:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mensinet-dashboard
+    environment:
+      MENSINET_HOST: mensinet-core
+      MENSINET_PORT: 9000
+      PORT: 8080
+      MENSINET_PUBLIC_URL: ${MENSINET_PUBLIC_URL:-http://localhost:${MENSINET_DASHBOARD_PORT:-8081}}
+      MENSINET_ADMIN_PASSWORD: ${MENSINET_ADMIN_PASSWORD:-}
+      MENSINET_BAN_FILE: /data/moderation/bans.json
+      MENSINET_TRUSTED_PROXIES: ${MENSINET_TRUSTED_PROXIES:-}
+      MENSINET_BLOCKED_TERMS: ${MENSINET_BLOCKED_TERMS:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      ADMIN_DATA_DIR: /app/admin_data
+      RECEIVED_FILES_DIR: /data/received_files
+    group_add:
+      - "10001"
+    depends_on:
+      - mensinet-core
+    volumes:
+      - type: volume
+        source: mensinet_files
+        target: /data/received_files
+        volume:
+          nocopy: true
+      - type: volume
+        source: mensinet_moderation
+        target: /data/moderation
+        volume:
+          nocopy: true
+      - mensinet_admin_data:/app/admin_data
+    ports:
+      - "127.0.0.1:${MENSINET_DASHBOARD_PORT:-8081}:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+
+volumes:
+  mensinet_files:
+  mensinet_admin_data:
+  mensinet_moderation:
